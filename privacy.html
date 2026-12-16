@@ -4,40 +4,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redline privacy policy</title>
-<style>body{font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:#1f2328}h1{font-size:26px}h2{font-size:18px;margin-top:28px}code{background:#f3f4f6;padding:1px 5px;border-radius:4px}</style>
+<meta name="description" content="Redline keeps everything on your computer. Nothing is uploaded, tracked or sold.">
+<link rel="icon" href="icons/icon48.png">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1f2328; --muted:#5f6872; --line:#e1e5ea; --red:#d93025; --redsoft:#fdecea; --ok:#188038; --oksoft:#e6f4ea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --card:#161b22; --text:#e6edf3; --muted:#9aa4af; --line:#2d333b; --redsoft:#3b1b1b; --ok:#56d364; --oksoft:#12261a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { background:linear-gradient(135deg,#ff5a4f,#b3201a); color:#fff; padding:44px 20px 64px; }
+  .wrap { max-width:760px; margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:16px; }
+  .brand img { width:64px; height:64px; filter:drop-shadow(0 6px 14px rgba(0,0,0,.28)); }
+  .brand b { font-size:26px; letter-spacing:-.01em; display:block; line-height:1.1; }
+  .brand span { opacity:.9; font-size:14px; }
+  header h1 { margin:26px 0 6px; font-size:34px; letter-spacing:-.02em; line-height:1.15; }
+  header p { margin:0; opacity:.92; font-size:17px; }
+  main { margin-top:-34px; padding:0 20px 60px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-bottom:16px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .promises { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .promise { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+  .promise .tick { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--oksoft); color:var(--ok); font-weight:700; margin-bottom:8px; }
+  .promise strong { display:block; }
+  .promise span { color:var(--muted); font-size:14px; }
+  h2 { font-size:19px; margin:0 0 10px; letter-spacing:-.01em; }
+  p { margin:0 0 10px; } p:last-child { margin-bottom:0; }
+  ul { margin:0; padding-left:20px; } li { margin:6px 0; }
+  code { background:var(--bg); border:1px solid var(--line); padding:1px 6px; border-radius:5px; font-size:.9em; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { text-align:left; padding:10px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.04em; border-top:0; }
+  td:first-child { white-space:nowrap; font-weight:600; padding-right:16px; }
+  .note { background:var(--redsoft); border-radius:10px; padding:12px 14px; font-size:15px; }
+  a { color:var(--red); }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding-bottom:40px; }
+</style>
 </head>
 <body>
-<h1>Redline – Page Error Logger: privacy policy</h1>
-<p>Last updated: 16 December 2026</p>
+<header>
+  <div class="wrap">
+    <div class="brand"><img src="branding/icon-512.png" alt="Redline logo"><div><b>Redline</b><span>Page Error Logger</span></div></div>
+    <h1>Privacy policy</h1>
+    <p>Your errors stay on your computer. Last updated 16 December 2026.</p>
+  </div>
+</header>
 
-<p>Redline helps developers see the errors on a web page. It records what goes wrong while you browse, and lets you save it as a report. Your data stays on your computer.</p>
+<main><div class="wrap">
+  <div class="promises">
+    <div class="promise"><div class="tick">✓</div><strong>Nothing is uploaded</strong><span>No servers, no accounts, no sending data anywhere.</span></div>
+    <div class="promise"><div class="tick">✓</div><strong>No tracking</strong><span>No analytics, no ads, no selling data.</span></div>
+    <div class="promise"><div class="tick">✓</div><strong>You are in control</strong><span>Pause it, clear it, or turn off response text any time.</span></div>
+  </div>
 
-<h2>What Redline records</h2>
-<p>On the pages you open, Redline records these things in your browser:</p>
-<ul>
-  <li>console errors, uncaught errors and rejected promises, with their messages and stack traces</li>
-  <li>network requests made by the page: the web address (without the part after <code>?</code>), the method, the status code and how long it took</li>
-  <li>the text of the response, only for failed requests, up to 1,500 characters. You can switch this off in the popup.</li>
-  <li>the address of each page you visit, so the report can show where you were when something went wrong</li>
-</ul>
-<p>Redline tries to hide secrets before it saves anything. Tokens, passwords, keys and similar values are replaced with <code>[redacted]</code>. This hiding is best effort, so please look through a report before you share it.</p>
+  <div class="card">
+    <h2>What Redline records</h2>
+    <p>On the pages you open, Redline records these things in your browser:</p>
+    <ul>
+      <li>Console errors, uncaught errors and rejected promises, with their messages and stack traces</li>
+      <li>Network requests made by the page: the web address (without the part after <code>?</code>), the method, the status code and how long it took</li>
+      <li>The text of the response, only for failed requests, up to 1,500 characters. You can switch this off in the popup.</li>
+      <li>The address of each page you visit, so a report can show where you were when something went wrong</li>
+    </ul>
+    <p style="margin-top:12px" class="note">Redline hides tokens, passwords and keys before saving anything, and replaces them with <code>[redacted]</code>. This is best effort, so please read a report before you share it.</p>
+  </div>
 
-<h2>Where the data goes</h2>
-<p>Nowhere. Redline does not send any data to the developer, to a server, or to any third party. It has no analytics, no tracking and no accounts. It does not load code from the internet.</p>
-<p>The recorded events are kept in your browser's temporary session storage for each tab. They are deleted when you close the tab, when you press Clear, or when you close the browser. The only things kept longer are your two settings (pause, and save response text).</p>
-<p>A report file is only created when you press Download or Copy. After that, the file is yours, and what you do with it is up to you.</p>
+  <div class="card">
+    <h2>Where the data goes</h2>
+    <p><strong>Nowhere.</strong> Redline does not send data to the developer, to a server, or to anyone else. It has no analytics and no tracking, and it does not load code from the internet.</p>
+    <p>Recorded events live in your browser's temporary session storage, one set per tab. They are deleted when you close the tab, press <em>Clear</em>, or close the browser. Only your two settings (pause, and save response text) are kept longer.</p>
+    <p>A report file is only made when you press <em>Download</em> or <em>Copy</em>. After that, the file is yours.</p>
+  </div>
 
-<h2>Permissions, and why</h2>
-<ul>
-  <li><strong>Access to all websites</strong>: so Redline can record errors on whichever site you are debugging. It cannot know that site in advance.</li>
-  <li><strong>Web requests</strong>: to notice images, scripts and fonts that failed to load.</li>
-  <li><strong>Storage</strong>: to keep the recorded events for the tab, and your settings.</li>
-</ul>
+  <div class="card">
+    <h2>Why Redline asks for each permission</h2>
+    <table>
+      <tr><th>Permission</th><th>Why</th></tr>
+      <tr><td>All websites</td><td>So it can record errors on whichever site you are debugging. It cannot know that site in advance. It only reads errors and request results; it never changes a page.</td></tr>
+      <tr><td>Web requests</td><td>To notice images, scripts and fonts that failed to load.</td></tr>
+      <tr><td>Storage</td><td>To keep the recorded events for each tab, and your settings.</td></tr>
+    </table>
+  </div>
 
-<h2>Use of data</h2>
-<p>The use of information received from browser APIs follows the Chrome Web Store User Data Policy, including the Limited Use requirements. The data is used only to show you your own error report. It is not sold, not used for ads, and not used to judge creditworthiness.</p>
+  <div class="card">
+    <h2>How the data is used</h2>
+    <p>Information received from browser APIs is used only to show you your own error report. It follows the Chrome Web Store User Data Policy, including the Limited Use requirements. It is not sold, not used for ads, and not used to decide credit or loans.</p>
+  </div>
 
-<h2>Contact</h2>
-<p>Questions about this policy: <a href="mailto:trinadhkoya9@gmail.com">trinadhkoya9@gmail.com</a></p>
+  <div class="card">
+    <h2>Contact</h2>
+    <p>Questions about this policy? Email <a href="mailto:trinadhkoya9@gmail.com">trinadhkoya9@gmail.com</a>.</p>
+  </div>
+
+  <footer>Redline – Page Error Logger by Trinadh Koya · <a href="index.html">Home</a> · <a href="https://github.com/trinadhkoya/redline-error-logger">Source code</a></footer>
+</div></main>
 </body>
 </html>
