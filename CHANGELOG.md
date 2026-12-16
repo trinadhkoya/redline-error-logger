@@ -1,0 +1,25 @@
+# Redline – Page Error Logger: changelog
+
+Author: Trinadh Koya (trinadhkoya9@gmail.com). Versions follow semver; every change raises at least the patch number.
+
+## 0.2.1
+- Fix: events are now sorted by time in the report and the text log (response text arrives a moment later and could appear out of order).
+- Tested end to end in Chrome with a local page: fetch, XHR, console errors, crashes, rejected promises, failed images, page changes and secret masking all work.
+
+## 0.2.0
+- New: a "Pause recording" switch and a "Save response text of failed requests" switch in the popup.
+- The popup now says plainly that nothing leaves the computer.
+
+## 0.1.3
+- Renamed to Redline – Page Error Logger. Removed every internal name from the code.
+
+## 0.1.2
+- Added the author's email to the manifest, the report footer and this file.
+
+## 0.1.1
+- Fix: the "Group repeats" checkbox in the report toolbar was stretched.
+- The report footer and the manifest now show the version and the author.
+
+## 0.1.0
+- First version: collects console errors, uncaught errors, rejected promises and failed requests.
+- Downloadable HTML timeline report and a plain-text log. Secrets are masked.

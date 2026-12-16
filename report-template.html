@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error report</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1f2328; --muted:#656d76; --line:#d8dee4; --err:#d93025; --errbg:#fdecea; --ok:#188038; --okbg:#e6f4ea; --info:#1a73e8; --infobg:#e8f0fe; --code:#f3f4f6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --card:#161b22; --text:#e6edf3; --muted:#8b949e; --line:#30363d; --err:#ff7b72; --errbg:#3b1b1b; --ok:#56d364; --okbg:#12261a; --info:#79c0ff; --infobg:#11263f; --code:#0d1117; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 20px; margin: 0 0 2px; }
+  .sub { color: var(--muted); font-size: 13px; word-break: break-all; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin:18px 0; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .stat b { display:block; font-size:24px; line-height:1.1; }
+  .stat span { color:var(--muted); font-size:12px; }
+  .stat.bad b { color:var(--err); }
+  section.box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:16px; }
+  section.box h2 { font-size:13px; margin:0 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .offender { display:flex; gap:10px; align-items:baseline; padding:3px 0; font-size:13px; }
+  .offender .n { min-width:38px; text-align:right; font-weight:600; color:var(--err); }
+  .offender .t { word-break:break-all; }
+  .toolbar { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-bottom:1px solid var(--line); }
+  .toolbar button, .toolbar input[type=search] { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:8px; padding:5px 10px; }
+  .toolbar button { cursor:pointer; }
+  .toolbar button.on { background:var(--info); border-color:var(--info); color:#fff; }
+  .toolbar input[type=search] { flex:1; min-width:160px; }
+  .toolbar label { color:var(--muted); font-size:13px; display:flex; gap:5px; align-items:center; }
+  ol.timeline { list-style:none; margin:16px 0 0; padding:0 0 0 0; position:relative; }
+  ol.timeline::before { content:""; position:absolute; left:112px; top:0; bottom:0; width:2px; background:var(--line); }
+  li.row { display:grid; grid-template-columns: 96px 30px 1fr; align-items:start; margin-bottom:8px; }
+  .when { text-align:right; font:12px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted); padding-top:9px; line-height:1.3; }
+  .when small { display:block; opacity:.8; }
+  .dot { width:12px; height:12px; border-radius:50%; margin:11px 0 0 7px; background:var(--muted); border:2px solid var(--bg); position:relative; z-index:1; }
+  .error .dot { background:var(--err); } .ok .dot { background:var(--ok); } .info .dot { background:var(--info); }
+  details.card { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--muted); border-radius:8px; }
+  .error details.card { border-left-color:var(--err); } .ok details.card { border-left-color:var(--ok); } .info details.card { border-left-color:var(--info); }
+  summary { cursor:pointer; padding:8px 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  .badge { font:600 11px ui-monospace, Menlo, monospace; padding:2px 7px; border-radius:5px; background:var(--code); color:var(--muted); text-transform:uppercase; }
+  .error .badge.kind { background:var(--errbg); color:var(--err); }
+  .pill { font:700 12px ui-monospace, Menlo, monospace; padding:2px 8px; border-radius:999px; }
+  .pill.error { background:var(--errbg); color:var(--err); } .pill.ok { background:var(--okbg); color:var(--ok); }
+  .title { flex:1; min-width:140px; word-break:break-all; }
+  .meta { color:var(--muted); font-size:12px; }
+  .count { font-weight:700; color:var(--err); font-size:12px; }
+  .detail { border-top:1px solid var(--line); padding:8px 12px 12px; }
+  .detail dl { display:grid; grid-template-columns: 110px 1fr; gap:4px 10px; margin:0 0 6px; }
+  .detail dt { color:var(--muted); font-size:12px; } .detail dd { margin:0; word-break:break-all; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin:6px 0 0; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-word; font:12px/1.45 ui-monospace, Menlo, monospace; }
+  li.nav { grid-template-columns: 96px 30px 1fr; }
+  li.nav .navline { padding-top:6px; color:var(--info); font-size:12.5px; word-break:break-all; }
+  li.nav .navline b { text-transform:uppercase; font-size:11px; letter-spacing:.05em; margin-right:6px; }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+  footer { margin-top:30px; color:var(--muted); font-size:12px; text-align:center; }
+  @media (max-width: 600px) { ol.timeline::before { left:14px; } li.row { grid-template-columns: 30px 1fr; } .when { grid-column: 2; text-align:left; padding:0 0 2px; } .dot { grid-row:1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Error report</h1>
+  <div class="sub" id="sub"></div>
+  <div class="cards" id="cards"></div>
+  <section class="box" id="offenders" hidden><h2>Most repeated problems</h2><div id="offenderList"></div></section>
+  <div class="toolbar" id="toolbar">
+    <button data-f="all" class="on">All</button>
+    <button data-f="error">Errors only</button>
+    <button data-f="network">Network</button>
+    <button data-f="console">Console &amp; crashes</button>
+    <input id="q" type="search" placeholder="Search URL, status or message…">
+    <label><input type="checkbox" id="group" checked> Group repeats</label>
+    <button id="toggle">Expand all</button>
+  </div>
+  <ol class="timeline" id="timeline"></ol>
+  <footer id="foot"></footer>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(() => {
+  const { meta, entries: raw } = JSON.parse(document.getElementById('data').textContent);
+  const entries = raw.map((e) => ({ ...e, ms: Date.parse(e.time) }));
+  const t0 = entries.length ? entries[0].ms : 0;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; };
+  const pad = (n, w = 2) => String(n).padStart(w, '0');
+  const clock = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`; };
+  const rel = (ms) => `+${((ms - t0) / 1000).toFixed(1)}s`;
+  const KIND = { 'console.error': 'console.error', error: 'uncaught error', rejection: 'unhandled promise', resource: 'failed to load' };
+  const isNetwork = (e) => e.kind === 'network';
+  const isConsole = (e) => e.kind !== 'network' && e.kind !== 'navigation';
+  const shortUrl = (u) => { try { const x = new URL(u); return x.host + x.pathname; } catch { return u || ''; } };
+  const firstLine = (s) => String(s || '').split('\n').find((l) => l.trim()) || '';
+  const statusText = (e) => (e.status === 0 ? 'FAILED' : String(e.status));
+
+  const describe = (e) => {
+    if (isNetwork(e)) {
+      return { badge: e.method || 'GET', title: shortUrl(e.target), pill: statusText(e), meta: e.duration != null ? `${e.duration} ms` : '',
+        key: `net|${e.method}|${e.target}|${e.status}`,
+        fields: [['Request', `${e.method || 'GET'} ${e.target}`], ['Result', e.status === 0 ? 'no response' : `HTTP ${e.status}`], ['Time taken', e.duration != null ? `${e.duration} ms` : ''], ['Sent by', e.via], ['Problem', e.error], ['On page', e.url]],
+        body: e.body, bodyLabel: 'Response body' };
+    }
+    return { badge: KIND[e.kind] || e.kind, title: firstLine(e.message).slice(0, 220), pill: '', meta: '',
+      key: `${e.kind}|${firstLine(e.message)}`, fields: [['On page', e.url]], body: e.message, bodyLabel: e.kind === 'console.error' || e.kind === 'error' ? 'Message and stack' : 'Details' };
+  };
+
+  const errors = entries.filter((e) => e.level === 'error');
+  const netAll = entries.filter(isNetwork);
+  const netBad = errors.filter(isNetwork);
+  const span = entries.length > 1 ? (entries[entries.length - 1].ms - t0) / 1000 : 0;
+
+  $('title').textContent = `Error report: ${meta.host}`;
+  $('sub').textContent = `${meta.pageUrl}  ·  captured ${new Date(meta.generatedAt).toLocaleString()}`;
+  $('foot').textContent = `Made with ${meta.tool}. ${meta.userAgent}`;
+  document.title = `Error report: ${meta.host}`;
+
+  const stats = [[errors.length, 'problems in total', errors.length > 0], [netBad.length, `failed requests (of ${netAll.length})`, netBad.length > 0],
+    [errors.filter(isConsole).length, 'console errors and crashes', errors.some(isConsole)], [`${span.toFixed(1)}s`, 'time covered', false]];
+  stats.forEach(([n, label, bad]) => { const c = el('div', `stat${bad ? ' bad' : ''}`); c.append(el('b', '', n), el('span', '', label)); $('cards').append(c); });
+
+  const tally = new Map();
+  errors.forEach((e) => { const d = describe(e); const t = tally.get(d.key) || { n: 0, text: e.kind === 'network' ? `${e.method} ${shortUrl(e.target)} → ${statusText(e)}` : `${KIND[e.kind] || e.kind}: ${d.title}` }; t.n += 1; tally.set(d.key, t); });
+  const top = [...tally.values()].filter((t) => t.n > 1).sort((a, b) => b.n - a.n).slice(0, 6);
+  if (top.length) { $('offenders').hidden = false; top.forEach((t) => { const r = el('div', 'offender'); r.append(el('span', 'n', `${t.n}×`), el('span', 't', t.text)); $('offenderList').append(r); }); }
+
+  const state = { filter: 'all', q: '', group: true, open: false };
+
+  const visible = () => {
+    const q = state.q.trim().toLowerCase();
+    return entries.filter((e) => {
+      if (e.kind === 'navigation') return state.filter === 'all' || state.filter === 'network' ? true : false;
+      if (state.filter === 'error' && e.level !== 'error') return false;
+      if (state.filter === 'network' && !isNetwork(e)) return false;
+      if (state.filter === 'console' && !isConsole(e)) return false;
+      if (!q) return true;
+      return JSON.stringify([e.target, e.status, e.message, e.method, e.body, e.error]).toLowerCase().includes(q);
+    });
+  };
+
+  const rowFor = ({ e, d, count, lastMs }) => {
+    const li = el('li', `row ${e.level}`);
+    const when = el('div', 'when', clock(e.ms)); when.append(el('small', '', rel(e.ms)));
+    const card = el('details', 'card'); card.open = state.open;
+    const sum = el('summary');
+    sum.append(el('span', 'badge kind', d.badge));
+    if (d.pill) sum.append(el('span', `pill ${e.level}`, d.pill));
+    sum.append(el('span', 'title', d.title));
+    if (d.meta) sum.append(el('span', 'meta', d.meta));
+    if (count > 1) sum.append(el('span', 'count', `×${count}`), el('span', 'meta', `until ${clock(lastMs)}`));
+    const det = el('div', 'detail'); const dl = el('dl');
+    d.fields.filter(([, v]) => v).forEach(([k, v]) => dl.append(el('dt', '', k), el('dd', '', v)));
+    det.append(dl);
+    if (d.body) { det.append(el('div', 'meta', d.bodyLabel)); det.append(el('pre', '', d.body)); }
+    else if (isNetwork(e) && e.level === 'error') det.append(el('div', 'meta', 'No response body was captured for this request.'));
+    card.append(sum, det); li.append(when, el('div', 'dot'), card);
+    return li;
+  };
+
+  const navRow = (e) => { const li = el('li', 'row nav info'); const when = el('div', 'when', clock(e.ms)); when.append(el('small', '', rel(e.ms))); const line = el('div', 'navline'); line.append(el('b', '', 'Page'), document.createTextNode(e.message)); li.append(when, el('div', 'dot'), line); return li; };
+
+  const render = () => {
+    const list = $('timeline'); list.textContent = '';
+    const shown = visible(); const groups = [];
+    shown.forEach((e) => {
+      if (e.kind === 'navigation') { groups.push({ nav: e }); return; }
+      const d = describe(e); const last = groups[groups.length - 1];
+      if (state.group && last && last.d && last.d.key === d.key && last.e.level === 'error') { last.count += 1; last.lastMs = e.ms; return; }
+      groups.push({ e, d, count: 1, lastMs: e.ms });
+    });
+    groups.forEach((g) => list.append(g.nav ? navRow(g.nav) : rowFor(g)));
+    if (!groups.length) list.append(el('li', 'empty', entries.length ? 'Nothing matches this filter.' : 'No events were recorded.'));
+  };
+
+  $('toolbar').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.f) { state.filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b)); render(); }
+    if (b.id === 'toggle') { state.open = !state.open; b.textContent = state.open ? 'Collapse all' : 'Expand all'; document.querySelectorAll('details.card').forEach((x) => { x.open = state.open; }); }
+  });
+  $('q').addEventListener('input', (ev) => { state.q = ev.target.value; render(); });
+  $('group').addEventListener('change', (ev) => { state.group = ev.target.checked; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
