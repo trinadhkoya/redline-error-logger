@@ -1,12 +1,20 @@
 import { buildHtml, buildMeta, fileStamp } from './export.js';
 
 const tabId = Number(new URLSearchParams(location.search).get('tab'));
-const frame = document.getElementById('frame');
-const status = document.getElementById('status');
+const $ = (id) => document.getElementById(id);
+const loading = $('loading');
+let frame;
 let lastHtml = '';
 let lastHost = 'page';
 
-const show = async () => {
+const setLoading = ({ title, text, failed = false }) => {
+  loading.hidden = false;
+  loading.classList.toggle('failed', failed);
+  $('loadTitle').textContent = title;
+  $('loadText').textContent = text;
+};
+
+const build = async () => {
   let pageUrl = '';
   let tabIsOpen = true;
   try {
@@ -16,27 +24,48 @@ const show = async () => {
   }
 
   if (!tabIsOpen && lastHtml) {
-    status.textContent = 'The original tab is closed, so this is the saved snapshot.';
-  } else {
-    const entries = await chrome.runtime.sendMessage({ type: 'get', tabId });
-    const template = await (await fetch(chrome.runtime.getURL('report-template.html'))).text();
-    const meta = buildMeta({ pageUrl });
-    lastHost = meta.host;
-    lastHtml = buildHtml({ entries, meta, template });
-    status.textContent = `${entries.length} events from ${meta.host}, read at ${new Date().toLocaleTimeString()}`;
+    $('status').textContent = 'The original tab is closed, so this is a saved snapshot.';
+    return;
   }
 
-  frame.contentWindow.postMessage(lastHtml, '*');
+  const entries = await chrome.runtime.sendMessage({ type: 'get', tabId });
+  const template = await (await fetch(chrome.runtime.getURL('report-template.html'))).text();
+  const meta = buildMeta({ pageUrl });
+  lastHost = meta.host;
+  lastHtml = buildHtml({ entries, meta, template });
+  $('status').textContent = `${entries.length} event${entries.length === 1 ? '' : 's'} from ${meta.host} · updated ${new Date().toLocaleTimeString()}`;
 };
 
-// Writing a report into the frame clears its listeners, so a refresh reloads the frame, and the load event sends the report again.
-frame.addEventListener('load', show);
+const show = async () => {
+  try {
+    await build();
+    frame.contentWindow.postMessage(lastHtml, '*');
+  } catch (error) {
+    $('status').textContent = 'Something went wrong.';
+    setLoading({ title: 'We could not build the report', text: `${error?.message ?? error}. Close this tab, open the Redline popup on your page and try Preview again.`, failed: true });
+  }
+};
 
-document.getElementById('refresh').onclick = () => {
+// The listener is attached before the frame exists, so the frame's "ready" message can never be missed.
+window.addEventListener('message', (event) => {
+  if (!frame || event.source !== frame.contentWindow) return;
+  if (event.data === 'ready') show();
+  if (event.data === 'shown') loading.hidden = true;
+});
+
+frame = document.createElement('iframe');
+frame.allow = 'clipboard-write';
+frame.title = 'Redline report';
+frame.src = 'sandbox.html';
+$('stage').append(frame);
+
+$('refresh').onclick = () => {
+  setLoading({ title: 'Refreshing…', text: 'Reading the newest errors from your page.' });
   frame.src = `sandbox.html?${Date.now()}`;
 };
 
-document.getElementById('download').onclick = () => {
+$('download').onclick = () => {
+  if (!lastHtml) return;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([lastHtml], { type: 'text/html' }));
   a.download = `error-report-${lastHost}-${fileStamp()}.html`;

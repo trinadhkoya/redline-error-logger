@@ -31,6 +31,8 @@
   .slowtag { font:700 11px ui-monospace, Menlo, monospace; color:var(--warn); }
   .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
   .actions button { font:inherit; font-size:12.5px; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:7px; padding:4px 10px; cursor:pointer; }
+  .healthy { margin:14px 0 0; padding:14px 16px; border-radius:10px; background:var(--okbg); color:var(--ok); font-weight:600; }
+  .healthy span { display:block; font-weight:400; color:var(--muted); margin-top:2px; }
   .noteline { color:var(--muted); font-size:13px; margin:10px 0 0; }
   .noteline button { font:inherit; font-size:13px; background:none; border:0; color:var(--info); cursor:pointer; padding:0; text-decoration:underline; }
   .stat small { display:block; color:var(--muted); font-size:11px; margin-top:2px; word-break:break-all; }
@@ -86,6 +88,7 @@
     <button id="bug">Copy bug report</button>
     <button id="toggle">Expand all</button>
   </div>
+  <div class="healthy" id="healthy" hidden></div>
   <p class="noteline" id="hiddenNote" hidden></p>
   <ol class="timeline" id="timeline"></ol>
   <footer id="foot"></footer>
@@ -158,6 +161,11 @@
     $('offenderList').textContent = '';
     $('offenders').hidden = !top.length;
     top.forEach((t) => { const r = el('div', 'offender'); r.append(el('span', 'n', `${t.n}×`), el('span', 't', t.text)); $('offenderList').append(r); });
+
+    const healthy = $('healthy');
+    if (!list.length) { healthy.hidden = false; healthy.textContent = 'Nothing recorded yet'; healthy.append(el('span', '', 'Use the page for a bit, then press Refresh in the preview bar (or download a new report).')); }
+    else if (!errors.length) { healthy.hidden = false; healthy.textContent = 'No problems found'; healthy.append(el('span', '', `Redline watched ${net.length} request${net.length === 1 ? '' : 's'} and saw no errors, crashes or failed calls.`)); }
+    else healthy.hidden = true;
 
     const noiseCount = entries.filter((e) => e.noise).length;
     const handHidden = state.hidden.size;

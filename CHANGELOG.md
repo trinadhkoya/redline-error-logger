@@ -2,6 +2,11 @@
 
 Author: Trinadh Koya (trinadhkoya9@gmail.com). Versions follow semver; every change raises at least the patch number.
 
+## 0.3.2
+- Fix: the report preview could stay on "Loading…" with a blank page, because the viewer could miss the signal that the report frame was ready. The frame is now created after the listener, with a ready/shown handshake.
+- The preview page has a logo, a loading screen with a message, an error message if something fails, and clearer button labels.
+- The report says "No problems found" (or "Nothing recorded yet") instead of showing an empty timeline.
+
 ## 0.3.1
 - The main popup button is now "Preview report": it opens the report in a new browser tab (with Refresh and Download HTML). Downloading is still one click away.
 
