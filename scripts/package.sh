@@ -4,5 +4,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-redline.zip}"
 rm -f "$OUT"
-zip -q -r "$OUT" manifest.json background.js bridge.js inject.js export.js noise.js popup.html popup.js redact.js report-template.html icons -x "*.DS_Store"
+zip -q -r "$OUT" manifest.json background.js bridge.js inject.js export.js noise.js popup.html popup.js redact.js report-template.html viewer.html viewer.js sandbox.html sandbox.js icons -x "*.DS_Store"
 echo "Built $OUT ($(unzip -Z1 "$OUT" | wc -l | tr -d ' ') entries, version $(unzip -p "$OUT" manifest.json | grep -m1 '"version"' | sed 's/[^0-9.]//g'))"

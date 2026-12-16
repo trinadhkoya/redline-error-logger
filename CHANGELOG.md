@@ -2,6 +2,9 @@
 
 Author: Trinadh Koya (trinadhkoya9@gmail.com). Versions follow semver; every change raises at least the patch number.
 
+## 0.3.1
+- The main popup button is now "Preview report": it opens the report in a new browser tab (with Refresh and Download HTML). Downloading is still one click away.
+
 ## 0.3.0
 - New: "Hide known noise" (favicon 404s, cache misses, ad-blocker blocks, other extensions, ResizeObserver warnings), on by default, with a note saying what was hidden. "Hide this kind" on any row.
 - New: "Copy bug report" (Markdown for Jira, GitLab or GitHub) in the report and in the popup.

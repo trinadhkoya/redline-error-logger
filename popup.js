@@ -22,6 +22,11 @@ const download = ({ content, type, name }) => {
 
 const meta = () => buildMeta({ pageUrl: tab.url ?? '' });
 
+$('preview').onclick = async () => {
+  await chrome.tabs.create({ url: chrome.runtime.getURL(`viewer.html?tab=${tab.id}`) });
+  window.close();
+};
+
 $('report').onclick = async () => {
   const template = await (await fetch(chrome.runtime.getURL('report-template.html'))).text();
   const m = meta();
