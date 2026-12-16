@@ -12,3 +12,6 @@ A Chrome extension that catches the red errors on a web page and turns them into
 2. Click "Load unpacked" and pick this folder.
 
 Author: Trinadh Koya (trinadhkoya9@gmail.com). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Releasing
+Pushing a version tag publishes to the Chrome Web Store. See [docs/AUTOPUBLISH.md](docs/AUTOPUBLISH.md).
