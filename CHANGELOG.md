@@ -2,6 +2,13 @@
 
 Author: Trinadh Koya (trinadhkoya9@gmail.com). Versions follow semver; every change raises at least the patch number.
 
+## 0.3.4
+- Fix: on narrow windows and phones the timeline rows are stacked (time on top, full-width card) instead of squeezed.
+
+## 0.3.3
+- Fix: on newer Chrome and Brave the preview showed the buttons but no report, because the sandboxed frame it used does not run the report's script there. The preview now draws the report directly in its own page, with the style and script as normal files. No sandbox, no frame, no handshake. The downloaded report is still one self-contained file.
+- The preview bar and the report now wrap properly on narrow windows.
+
 ## 0.3.2
 - Fix: the report preview could stay on "Loading…" with a blank page, because the viewer could miss the signal that the report frame was ready. The frame is now created after the listener, with a ready/shown handshake.
 - The preview page has a logo, a loading screen with a message, an error message if something fails, and clearer button labels.

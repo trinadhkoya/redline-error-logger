@@ -1,4 +1,4 @@
-import { buildBugReport, buildHtml, buildMeta, buildText, fileStamp } from './export.js';
+import { buildBugReport, buildHtml, buildMeta, buildText, fileStamp, loadStandaloneTemplate } from './export.js';
 
 const $ = (id) => document.getElementById(id);
 let tab;
@@ -28,7 +28,7 @@ $('preview').onclick = async () => {
 };
 
 $('report').onclick = async () => {
-  const template = await (await fetch(chrome.runtime.getURL('report-template.html'))).text();
+  const template = await loadStandaloneTemplate();
   const m = meta();
   download({ content: buildHtml({ entries, meta: m, template }), type: 'text/html', name: `error-report-${m.host}-${fileStamp()}.html` });
 };

@@ -75,15 +75,28 @@ export const buildMarkdown = ({ entries, meta }) => {
 /** Mark noise, then build the bug report. Used by the popup button. */
 export const buildBugReport = ({ entries, meta }) => buildMarkdown({ entries: markNoise(entries), meta });
 
-/** One self-contained HTML file: open it in any browser. */
-export const buildHtml = ({ entries, meta, template }) => {
+/** The report's data, as a JSON string that is safe to put inside a <script> block. */
+export const buildReportData = ({ entries, meta }) => {
   const marked = markNoise(entries);
-  const json = JSON.stringify({ meta, entries: marked, bugReport: buildMarkdown({ entries: marked, meta }) })
+  return JSON.stringify({ meta, entries: marked, bugReport: buildMarkdown({ entries: marked, meta }) })
     .replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
-  return template.replace('__DATA__', () => json);
 };
+
+/** Puts the stylesheet and script inside the template, so the report is one file that works anywhere. */
+export const inlineTemplate = ({ html, css, js }) => html.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js);
+
+const readOwnFile = async (name) => (await fetch(chrome.runtime.getURL(name))).text();
+
+/** The template with its style and script inlined, ready for buildHtml. */
+export const loadStandaloneTemplate = async () => {
+  const [html, css, js] = await Promise.all(['report-template.html', 'report.css', 'report.js'].map(readOwnFile));
+  return inlineTemplate({ html, css, js });
+};
+
+/** One self-contained HTML file: open it in any browser. */
+export const buildHtml = ({ entries, meta, template }) => template.replace('__DATA__', () => buildReportData({ entries, meta }));
 
 /** Plain text, for pasting into a chat or a ticket. */
 export const buildText = ({ entries: unsorted, meta }) => {

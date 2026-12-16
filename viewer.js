@@ -1,11 +1,10 @@
-import { buildHtml, buildMeta, fileStamp } from './export.js';
+import { buildHtml, buildMeta, buildReportData, fileStamp, loadStandaloneTemplate } from './export.js';
 
 const tabId = Number(new URLSearchParams(location.search).get('tab'));
 const $ = (id) => document.getElementById(id);
 const loading = $('loading');
-let frame;
-let lastHtml = '';
-let lastHost = 'page';
+let lastEntries;
+let lastMeta;
 
 const setLoading = ({ title, text, failed = false }) => {
   loading.hidden = false;
@@ -14,7 +13,7 @@ const setLoading = ({ title, text, failed = false }) => {
   $('loadText').textContent = text;
 };
 
-const build = async () => {
+const readEntries = async () => {
   let pageUrl = '';
   let tabIsOpen = true;
   try {
@@ -23,51 +22,61 @@ const build = async () => {
     tabIsOpen = false;
   }
 
-  if (!tabIsOpen && lastHtml) {
+  if (!tabIsOpen && lastEntries) {
     $('status').textContent = 'The original tab is closed, so this is a saved snapshot.';
     return;
   }
 
-  const entries = await chrome.runtime.sendMessage({ type: 'get', tabId });
-  const template = await (await fetch(chrome.runtime.getURL('report-template.html'))).text();
-  const meta = buildMeta({ pageUrl });
-  lastHost = meta.host;
-  lastHtml = buildHtml({ entries, meta, template });
-  $('status').textContent = `${entries.length} event${entries.length === 1 ? '' : 's'} from ${meta.host} · updated ${new Date().toLocaleTimeString()}`;
+  lastEntries = await chrome.runtime.sendMessage({ type: 'get', tabId });
+  lastMeta = buildMeta({ pageUrl });
+  $('status').textContent = `${lastEntries.length} event${lastEntries.length === 1 ? '' : 's'} from ${lastMeta.host} · updated ${new Date().toLocaleTimeString()}`;
+};
+
+// The report is drawn straight into this page: markup from the template, data as inert JSON, and report.js as a normal script file.
+const draw = async () => {
+  const html = await (await fetch(chrome.runtime.getURL('report-template.html'))).text();
+  const markup = new DOMParser().parseFromString(html, 'text/html').querySelector('.wrap').outerHTML;
+  const mount = $('report');
+  mount.innerHTML = markup;
+
+  const data = document.createElement('script');
+  data.type = 'application/json';
+  data.id = 'data';
+  data.textContent = buildReportData({ entries: lastEntries, meta: lastMeta });
+  mount.append(data);
+
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = `report.js?${Date.now()}`;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('report.js did not load'));
+    mount.append(script);
+  });
 };
 
 const show = async () => {
   try {
-    await build();
-    frame.contentWindow.postMessage(lastHtml, '*');
+    await readEntries();
+    await draw();
+    loading.hidden = true;
   } catch (error) {
     $('status').textContent = 'Something went wrong.';
     setLoading({ title: 'We could not build the report', text: `${error?.message ?? error}. Close this tab, open the Redline popup on your page and try Preview again.`, failed: true });
   }
 };
 
-// The listener is attached before the frame exists, so the frame's "ready" message can never be missed.
-window.addEventListener('message', (event) => {
-  if (!frame || event.source !== frame.contentWindow) return;
-  if (event.data === 'ready') show();
-  if (event.data === 'shown') loading.hidden = true;
-});
-
-frame = document.createElement('iframe');
-frame.allow = 'clipboard-write';
-frame.title = 'Redline report';
-frame.src = 'sandbox.html';
-$('stage').append(frame);
-
 $('refresh').onclick = () => {
   setLoading({ title: 'Refreshing…', text: 'Reading the newest errors from your page.' });
-  frame.src = `sandbox.html?${Date.now()}`;
+  show();
 };
 
-$('download').onclick = () => {
-  if (!lastHtml) return;
+$('download').onclick = async () => {
+  if (!lastEntries) return;
+  const template = await loadStandaloneTemplate();
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([lastHtml], { type: 'text/html' }));
-  a.download = `error-report-${lastHost}-${fileStamp()}.html`;
+  a.href = URL.createObjectURL(new Blob([buildHtml({ entries: lastEntries, meta: lastMeta, template })], { type: 'text/html' }));
+  a.download = `error-report-${lastMeta.host}-${fileStamp()}.html`;
   a.click();
 };
+
+show();
