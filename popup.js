@@ -1,4 +1,4 @@
-import { buildHtml, buildMeta, buildText, fileStamp } from './export.js';
+import { buildBugReport, buildHtml, buildMeta, buildText, fileStamp } from './export.js';
 
 const $ = (id) => document.getElementById(id);
 let tab;
@@ -34,6 +34,12 @@ $('text').onclick = () => {
 };
 
 $('copy').onclick = () => navigator.clipboard.writeText(buildText({ entries, meta: meta() }));
+
+$('bug').onclick = async () => {
+  await navigator.clipboard.writeText(buildBugReport({ entries, meta: meta() }));
+  $('bug').textContent = 'Copied';
+  setTimeout(() => { $('bug').textContent = 'Copy bug report (Markdown)'; }, 1200);
+};
 
 $('clear').onclick = async () => {
   await chrome.runtime.sendMessage({ type: 'clear', tabId: tab.id });

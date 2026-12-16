@@ -6,6 +6,7 @@
   #sub { color: #656d76; margin: 2px 0 12px; word-break: break-all; }
   button { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid #d0d7de; background: #fff; cursor: pointer; }
   button.primary { width: 100%; background: #d93025; color: #fff; border-color: #d93025; font-weight: 600; margin-bottom: 8px; }
+  button.wide { width: 100%; margin-bottom: 8px; }
   .row { display: flex; gap: 6px; } .row button { flex: 1; }
   .opt { display: flex; gap: 6px; align-items: center; margin-top: 10px; color: #1f2328; }
   #hint { color: #656d76; font-size: 12px; margin-top: 10px; }
@@ -13,6 +14,7 @@
 <div id="count">Loading…</div>
 <div id="sub"></div>
 <button id="report" class="primary">Download report (HTML)</button>
+<button id="bug" class="wide">Copy bug report (Markdown)</button>
 <div class="row"><button id="text">Download text</button><button id="copy">Copy text</button><button id="clear">Clear</button></div>
 <label class="opt"><input type="checkbox" id="paused"> Pause recording</label>
 <label class="opt"><input type="checkbox" id="bodies"> Save response text of failed requests</label>

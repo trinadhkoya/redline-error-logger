@@ -2,6 +2,12 @@
 
 Author: Trinadh Koya (trinadhkoya9@gmail.com). Versions follow semver; every change raises at least the patch number.
 
+## 0.3.0
+- New: "Hide known noise" (favicon 404s, cache misses, ad-blocker blocks, other extensions, ResizeObserver warnings), on by default, with a note saying what was hidden. "Hide this kind" on any row.
+- New: "Copy bug report" (Markdown for Jira, GitLab or GitHub) in the report and in the popup.
+- New: "Copy as cURL" on every request (method and address only; headers and body are not recorded).
+- New: slow requests (1 second or more) are marked amber with a SLOW tag, every request has a timing bar, a Slow filter, and the summary shows the slowest request.
+
 ## 0.2.1
 - Fix: events are now sorted by time in the report and the text log (response text arrives a moment later and could appear out of order).
 - Tested end to end in Chrome with a local page: fetch, XHR, console errors, crashes, rejected promises, failed images, page changes and secret masking all work.

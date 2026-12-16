@@ -1,3 +1,5 @@
+import { noiseReason } from './noise.js';
+
 const AUTHOR = 'Trinadh Koya <trinadhkoya9@gmail.com>';
 
 const toolName = () => {
@@ -24,9 +26,59 @@ export const buildMeta = ({ pageUrl }) => {
   return { host, pageUrl, generatedAt: new Date().toISOString(), tool: toolName(), userAgent: navigator.userAgent };
 };
 
+const markNoise = (entries) => byTime(entries).map((e) => ({ ...e, noise: noiseReason(e) }));
+
+const clip = (text, max) => (text.length > max ? `${text.slice(0, max)}…` : text);
+const firstLine = (text) => String(text || '').split('\n').find((l) => l.trim()) || '';
+
+/** A Markdown bug report (works in Jira, GitLab and GitHub), without the known noise. */
+export const buildMarkdown = ({ entries, meta }) => {
+  const shown = entries.filter((e) => !e.noise);
+  const errors = shown.filter((e) => e.level === 'error');
+  const failed = errors.filter((e) => e.kind === 'network');
+  const crashes = errors.filter((e) => e.kind !== 'network');
+  const t0 = shown.length ? Date.parse(shown[0].time) : 0;
+  const at = (e) => `+${((Date.parse(e.time) - t0) / 1000).toFixed(1)}s`;
+  const out = [
+    `### Bug report: ${meta.host}`,
+    '',
+    `- **Page:** ${meta.pageUrl}`,
+    `- **Captured:** ${meta.generatedAt}`,
+    `- **Browser:** ${meta.userAgent}`,
+    `- **Summary:** ${errors.length} problem(s): ${failed.length} failed request(s), ${crashes.length} console error(s) or crash(es)`,
+  ];
+
+  if (failed.length) {
+    out.push('', '#### Failed requests', '', '| When | Request | Result | Took |', '| --- | --- | --- | --- |');
+    failed.slice(0, 20).forEach((e) => {
+      out.push(`| ${at(e)} | \`${e.method} ${clip(e.target, 140)}\` | ${e.status === 0 ? 'no response' : e.status} | ${e.duration != null ? `${e.duration} ms` : ''} |`);
+    });
+    failed.filter((e) => e.body).slice(0, 3).forEach((e) => {
+      out.push('', `Response of \`${e.method} ${clip(e.target, 100)}\`:`, '```', clip(e.body, 600), '```');
+    });
+  }
+
+  if (crashes.length) {
+    out.push('', '#### Console errors and crashes', '');
+    crashes.slice(0, 10).forEach((e) => {
+      out.push(`- \`${at(e)}\` **${e.kind}**: ${clip(firstLine(e.message), 200)}`);
+    });
+    crashes.filter((e) => String(e.message).includes('\n')).slice(0, 2).forEach((e) => {
+      out.push('', '```', clip(String(e.message), 700), '```');
+    });
+  }
+
+  if (!errors.length) out.push('', 'No problems were recorded.');
+  return `${out.join('\n')}\n`;
+};
+
+/** Mark noise, then build the bug report. Used by the popup button. */
+export const buildBugReport = ({ entries, meta }) => buildMarkdown({ entries: markNoise(entries), meta });
+
 /** One self-contained HTML file: open it in any browser. */
 export const buildHtml = ({ entries, meta, template }) => {
-  const json = JSON.stringify({ meta, entries: byTime(entries) })
+  const marked = markNoise(entries);
+  const json = JSON.stringify({ meta, entries: marked, bugReport: buildMarkdown({ entries: marked, meta }) })
     .replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
