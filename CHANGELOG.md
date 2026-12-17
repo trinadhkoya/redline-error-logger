@@ -2,6 +2,9 @@
 
 Author: Trinadh Koya (trinadhkoya9@gmail.com). Versions follow semver; every change raises at least the patch number.
 
+## 0.3.5
+- Fix: the report preview tab now shows the Redline icon. The website pages also list more icon sizes so every browser finds one.
+
 ## 0.3.4
 - Fix: on narrow windows and phones the timeline rows are stacked (time on top, full-width card) instead of squeezed.
 
