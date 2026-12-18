@@ -1,30 +1,69 @@
 name: Publish to Chrome Web Store
 
-# Runs when you push a version tag such as v0.2.2. The tag must match "version" in manifest.json.
+# Runs on every push to main that changes a file the extension ships.
+# The store refuses a version it already has, so if this version was already released,
+# the workflow raises the patch number by one (for example 0.3.5 to 0.3.6) and commits it.
+# You can also run it by hand from the Actions tab.
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    paths:
+      - 'manifest.json'
+      - 'background.js'
+      - 'bridge.js'
+      - 'inject.js'
+      - 'export.js'
+      - 'noise.js'
+      - 'popup.html'
+      - 'popup.js'
+      - 'redact.js'
+      - 'report-template.html'
+      - 'viewer.html'
+      - 'viewer.js'
+      - 'report.css'
+      - 'report.js'
+      - 'icons/**'
+  workflow_dispatch:
+
+# One release at a time, so two quick pushes cannot fight over the version number.
+concurrency:
+  group: chrome-web-store-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Tag must match manifest version
-        run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          MANIFEST_VERSION="$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])")"
-          if [ "$TAG_VERSION" != "$MANIFEST_VERSION" ]; then
-            echo "Tag is $TAG_VERSION but manifest.json says $MANIFEST_VERSION. Fix one of them and tag again."
-            exit 1
-          fi
+        with:
+          fetch-depth: 0
 
       - name: Check every script parses
         run: |
           for f in *.js; do node --check "$f"; done
           python3 -c "import json;json.load(open('manifest.json'))"
+
+      - name: Pick the version
+        id: version
+        run: |
+          VERSION="$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])")"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            VERSION="$(python3 - <<'PY'
+          import re
+          text = open('manifest.json').read()
+          a, b, c = re.search(r'"version":\s*"(\d+)\.(\d+)\.(\d+)', text).groups()
+          nxt = f"{a}.{b}.{int(c) + 1}"
+          open('manifest.json', 'w').write(re.sub(r'("version":\s*")[\d.]+', lambda m: m.group(1) + nxt, text, count=1))
+          print(nxt)
+          PY
+          )"
+            echo "bumped=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Releasing $VERSION"
 
       - name: Build the zip
         run: ./scripts/package.sh redline.zip
@@ -32,7 +71,7 @@ jobs:
       - name: Keep the zip with the run
         uses: actions/upload-artifact@v4
         with:
-          name: redline-${{ github.ref_name }}
+          name: redline-v${{ steps.version.outputs.version }}
           path: redline.zip
 
       - name: Upload to the Chrome Web Store and submit for review
@@ -42,3 +81,16 @@ jobs:
           CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
           REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
         run: npx --yes chrome-webstore-upload-cli@3 upload --source redline.zip --auto-publish
+
+      # Only after the store accepted the zip: save the new version number and mark the release.
+      - name: Commit the version bump and tag the release
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ steps.version.outputs.bumped }}" = "true" ]; then
+            git add manifest.json
+            git commit -m "Release ${{ steps.version.outputs.version }}"
+            git push origin HEAD:main
+          fi
+          git tag "v${{ steps.version.outputs.version }}"
+          git push origin "v${{ steps.version.outputs.version }}"
