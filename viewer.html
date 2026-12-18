@@ -9,18 +9,19 @@
 <style>
   html, body { height:100%; }
   body { display:flex; flex-direction:column; overflow:hidden; }
-  #bar { flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; padding:9px 16px; background:#12151c; color:#fff; box-shadow:0 1px 0 rgba(255,255,255,.06); }
-  #bar img { width:26px; height:26px; }
-  #bar .name { font-weight:700; font-size:15px; letter-spacing:-.01em; line-height:1.2; }
-  #bar .name small { display:block; font-weight:400; font-size:11.5px; color:#9aa4af; }
-  #status { flex:1 1 220px; color:#c9d1d9; font-size:13px; padding-left:8px; }
-  #bar button { font:inherit; font-size:13px; padding:6px 14px; border-radius:8px; border:1px solid #3a414c; background:#1c212a; color:#fff; cursor:pointer; }
-  #bar button:hover { background:#252b36; }
-  #bar button.primary { background:linear-gradient(135deg,#e5372b,#b3201a); border-color:transparent; font-weight:600; }
+  #bar { flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:10px 20px; background:var(--bg); color:var(--text); border-bottom:1px solid var(--line); }
+  #bar img { width:22px; height:22px; }
+  #bar .name { font-weight:600; font-size:14px; letter-spacing:-.01em; line-height:1.2; }
+  #bar .name small { display:block; font-weight:400; font-size:11.5px; color:var(--muted); }
+  #status { flex:1 1 220px; color:var(--muted); font-size:13px; padding-left:8px; }
+  #bar button { font:inherit; font-size:13px; padding:5px 14px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--text); cursor:pointer; }
+  #bar button:hover { background:var(--soft); }
+  #bar button.primary { background:var(--text); border-color:var(--text); color:var(--bg); font-weight:500; }
+  #bar button.primary:hover { opacity:.88; }
   #stage { position:relative; flex:1; min-height:0; overflow:auto; }
   #loading { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:14px; text-align:center; padding:20px; background:var(--bg); color:var(--text); z-index:20; }
   #loading[hidden] { display:none; }
-  .spin { width:38px; height:38px; border-radius:50%; border:4px solid var(--line); border-top-color:#e5372b; animation:spin .8s linear infinite; }
+  .spin { width:38px; height:38px; border-radius:50%; border:4px solid var(--line); border-top-color:var(--text); animation:spin .8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation-duration:3s; } }
   #loading b { font-size:18px; letter-spacing:-.01em; } #loading span { color:var(--muted); max-width:380px; }
